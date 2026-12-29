@@ -9,7 +9,8 @@ formula=$(cd "$(dirname "$0")/.." && pwd)/Formula/kite.rb
 tag=$(gh release view --repo "$repo" --json tagName --jq .tagName)
 [[ $tag =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "unexpected release tag: $tag" >&2; exit 1; }
 new=${tag#v}
-old=$(sed -n 's/^  version "\(.*\)"$/\1/p' "$formula")
+old=$(sed -n 's|.*/download/v\([0-9.]*\)/.*|\1|p' "$formula" | sort -u)
+[[ $old =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "no single version in $formula: $old" >&2; exit 1; }
 if [[ $new == "$old" ]]; then
   echo "kite $new is up to date"
   exit 0
@@ -19,8 +20,7 @@ work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 gh release download "$tag" --repo "$repo" --pattern '*.tar.gz' --dir "$work"
 cp "$formula" "$work/kite.rb"
-sed -i.bak -e "s|/download/v$old/kite-$old-|/download/$tag/kite-$new-|" \
-  -e "s/^  version \"$old\"$/  version \"$new\"/" "$work/kite.rb"
+sed -i.bak -e "s|/download/v$old/kite-$old-|/download/$tag/kite-$new-|" "$work/kite.rb"
 
 for target in {aarch64,x86_64}-{apple-darwin,unknown-linux-musl}; do
   archive=kite-$new-$target.tar.gz

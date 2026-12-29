@@ -1,7 +1,6 @@
 class Kite < Formula
   desc "Command-line interface and terminal workspace for Zerodha Kite"
   homepage "https://github.com/zerodha/kite-cli"
-  version "0.3.1"
   license "MIT"
 
   on_macos do

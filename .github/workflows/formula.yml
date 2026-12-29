@@ -83,7 +83,7 @@ jobs:
           path: Formula
       - name: Commit the tested formula
         run: |
-          version=$(sed -n 's/^  version "\(.*\)"$/\1/p' Formula/kite.rb)
+          version=$(sed -n 's|.*/download/v\([0-9.]*\)/.*|\1|p' Formula/kite.rb | sort -u)
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git commit --message "kite $version" Formula/kite.rb
