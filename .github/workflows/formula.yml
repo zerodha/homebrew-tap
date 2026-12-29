@@ -62,7 +62,8 @@ jobs:
           brew style zerodha/tap/kite
           brew audit --strict zerodha/tap/kite
           brew test zerodha/tap/kite
-          if kite upgrade > upgrade.txt 2>&1; then
+          # An older version, as there may be nothing newer to refuse.
+          if kite upgrade --version 0.3.0 > upgrade.txt 2>&1; then
             cat upgrade.txt
             echo 'kite upgrade must leave a Homebrew install alone' >&2
             exit 1
