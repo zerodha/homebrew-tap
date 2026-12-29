@@ -56,9 +56,11 @@ jobs:
           if [[ "$RUNNER_OS" == Linux ]]; then eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"; fi
           brew tap-new --no-git zerodha/tap
           cp formula/kite.rb "$(brew --repository zerodha/tap)/Formula/kite.rb"
+          # The full name also makes Homebrew trust the formula, which the
+          # commands after it need.
+          brew install zerodha/tap/kite
           brew style zerodha/tap/kite
           brew audit --strict zerodha/tap/kite
-          brew install zerodha/tap/kite
           brew test zerodha/tap/kite
           if kite upgrade > upgrade.txt 2>&1; then
             cat upgrade.txt
