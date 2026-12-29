@@ -1,0 +1,88 @@
+name: Formula
+
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: formula-${{ github.ref }}
+
+jobs:
+  update:
+    runs-on: ubuntu-24.04
+    outputs:
+      changed: ${{ steps.update.outputs.changed }}
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - name: Look for a new release
+        id: update
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          scripts/update.sh
+          if ! git diff --quiet; then echo changed=true >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: formula
+          path: Formula/kite.rb
+
+  test:
+    needs: update
+    if: github.event_name != 'schedule' || needs.update.outputs.changed == 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm, macos-15, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: 1
+    steps:
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: formula
+          path: formula
+      - name: Install the formula as a user would
+        run: |
+          if [[ "$RUNNER_OS" == Linux ]]; then eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"; fi
+          brew tap-new --no-git zerodha/tap
+          cp formula/kite.rb "$(brew --repository zerodha/tap)/Formula/kite.rb"
+          brew style zerodha/tap/kite
+          brew audit --strict zerodha/tap/kite
+          brew install zerodha/tap/kite
+          brew test zerodha/tap/kite
+          if kite upgrade > upgrade.txt 2>&1; then
+            cat upgrade.txt
+            echo 'kite upgrade must leave a Homebrew install alone' >&2
+            exit 1
+          fi
+          grep -i 'package manager' upgrade.txt
+
+  publish:
+    needs: [update, test]
+    if: needs.update.outputs.changed == 'true' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: formula
+          path: Formula
+      - name: Commit the tested formula
+        run: |
+          version=$(sed -n 's/^  version "\(.*\)"$/\1/p' Formula/kite.rb)
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit --message "kite $version" Formula/kite.rb
+          git push
