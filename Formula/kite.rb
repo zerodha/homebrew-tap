@@ -5,23 +5,23 @@ class Kite < Formula
 
   on_macos do
     on_arm do
-      url "https://github.com/zerodha/kite-cli/releases/download/v0.3.4/kite-0.3.4-aarch64-apple-darwin.tar.gz"
-      sha256 "bea1ffd802d1d6ed3246550478a1f24738721c1c898fb1014accca28930d775e"
+      url "https://github.com/zerodha/kite-cli/releases/download/v0.3.5/kite-0.3.5-aarch64-apple-darwin.tar.gz"
+      sha256 "264eab331f5a0a8e9b925c33e3f9bccb1d8f87f932928aab697ac036974cd043"
     end
     on_intel do
-      url "https://github.com/zerodha/kite-cli/releases/download/v0.3.4/kite-0.3.4-x86_64-apple-darwin.tar.gz"
-      sha256 "ed59d16c67560f24f65d6e1eb7ec6915c95c1b862055b2adb060a0acda670a1f"
+      url "https://github.com/zerodha/kite-cli/releases/download/v0.3.5/kite-0.3.5-x86_64-apple-darwin.tar.gz"
+      sha256 "ba297aac0e87d952b45f6f7f07b246e14cece81f1602fe775ec4e1b46ee46fe6"
     end
   end
 
   on_linux do
     on_arm do
-      url "https://github.com/zerodha/kite-cli/releases/download/v0.3.4/kite-0.3.4-aarch64-unknown-linux-musl.tar.gz"
-      sha256 "e0e8b0d1d9455b362367ef49f42441932a416f0477f305548a4e1f4055eac198"
+      url "https://github.com/zerodha/kite-cli/releases/download/v0.3.5/kite-0.3.5-aarch64-unknown-linux-musl.tar.gz"
+      sha256 "3d966113574b1489543662547e9fca928728ea1b1c2489d31606470f0a1c57d5"
     end
     on_intel do
-      url "https://github.com/zerodha/kite-cli/releases/download/v0.3.4/kite-0.3.4-x86_64-unknown-linux-musl.tar.gz"
-      sha256 "f3dbc76c348b6af2d8a59fdd450e152881c86573b11aee2039242f7545d70aa0"
+      url "https://github.com/zerodha/kite-cli/releases/download/v0.3.5/kite-0.3.5-x86_64-unknown-linux-musl.tar.gz"
+      sha256 "8e4144ee753f186814fa662bad835ba45685b7562dd341cee6ce30014396346a"
     end
   end
 
